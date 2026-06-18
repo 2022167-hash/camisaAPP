@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div class="camiseta-container">
+    <?xml version="1.0" encoding="UTF-8" standalone="no"?>
+    <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+    <svg id="camiseta-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1024" height="1024" viewBox="0 0 1024 1024">
+<desc>Created with SVGMaker Editor 3.0.0</desc>
+<defs>
+</defs>
+<path class="parte-camiseta" id="torso" transform="translate(0,0)" style="stroke: rgb(0,0,0); stroke-width: 2; stroke-linecap: round; " vector-effect="non-scaling-stroke" stroke-linecap="round" d="M 237.9516 374.3631 L 301.1615 278.7515 L 707.7548 280.4589 L 765.8395 369.241 L 823.9243 719.2475 L 729.9636 738.0284 L 671.8789 444.3644 L 677.004 744.8578 L 682.1291 826.8105 L 506.1665 790.9562 L 321.662 819.9811 L 342.1625 451.1938 L 273.8275 738.0284 L 166.1999 717.5402 Z"/>
+<path class="parte-camiseta" id="cuello" transform="translate(0,0)" style="stroke: rgb(0,0,0); stroke-width: 2; stroke-linecap: round; " vector-effect="non-scaling-stroke" stroke-linecap="round" d="M 301.1615 280.4589 L 381.4551 405.0953 L 507.8749 345.3381 L 612.0857 405.0953 L 704.338 280.4589 L 507.8749 329.972 Z"/>
+<path class="parte-camiseta" id="corbata" transform="translate(0,0)" style="stroke: rgb(0,0,0); stroke-width: 2; stroke-linecap: round; " vector-effect="non-scaling-stroke" stroke-linecap="round" d="M 453.2069 369.241 L 480.5409 403.388 L 427.5813 697.052 L 506.1665 772.1754 L 547.1675 707.2961 L 509.5833 403.388 L 542.0424 369.241 L 507.8749 345.3381 Z"/>
+</svg>
+</div>
+<!-- Selector de color y botones -->
+<div>
+  <input type="color" id="color-picker" value="#ffffff" />
+  <button id="btn-guardar">Guardar Diseño</button>
+  <button id="btn-limpiar">Reiniciar Colores</button>
+</div>
+<script>
+  // JavaScript para manejar la funcionalidad del selector de color y los botones
+  // Referencias a elementos del DOM
+const svg = document.getElementById('camiseta-svg');
+const colorPicker = document.getElementById('color-picker');
+const btnGuardar = document.getElementById('btn-guardar');
+const btnLimpiar = document.getElementById('btn-limpiar');
+
+let parteSeleccionada = null; // elemento SVG actualmente seleccionado por el usuario
+
+// Event listener para seleccionar parte de la camiseta al hacer click
+svg.addEventListener('click', (event) => {
+  if (event.target.classList.contains('parte-camiseta')) {
+    parteSeleccionada = event.target;  // establece la parte clickeada como seleccionada
+    // Opcional: resaltar de alguna forma la parte seleccionada, o mostrar su nombre
+    console.log('Parte seleccionada:', parteSeleccionada.id);
+    // Actualizar el colorPicker al color actual de la parte
+    const colorActual = parteSeleccionada.getAttribute('fill');
+    colorPicker.value = colorActual;
+  }
+});
+
+// Event listener para cambiar color de la parte seleccionada
+colorPicker.addEventListener('input', (event) => {
+  if (parteSeleccionada) {
+    parteSeleccionada.setAttribute('fill', event.target.value);
+  }
+});
+
+ 
+ 
+btnGuardar.addEventListener('click', async () => {
+  // Obtener colores actuales de cada parte
+  const diseño = {
+    torsoColor: document.getElementById('torso').getAttribute('fill'),
+    corbataColor: document.getElementById('corbata').getAttribute('fill'),
+    cuelloColor: document.getElementById('cuello').getAttribute('fill')
+  };
+  
+  // Enviar via fetch al servidor
+  const resp = await fetch('/api/camisetas', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(diseño)
+  });
+  const data = await resp.json();
+  console.log('Diseño guardado en servidor:', data);
+});
+ 
+
+</script>
+</body>
+</html>
